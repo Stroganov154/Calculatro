@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<!-- HLAVIČKA – nastavení stránky, která nejsou vidět (název, styly, skripty) -->
+<head>
+  <!-- kódování znaků, aby fungovaly speciální znaky (×, −, —) -->
+  <meta charset="utf-8">
+  <!-- správná velikost stránky na mobilu -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- název stránky v záložce prohlížeče -->
+  <title>Settings — CALCULATRO</title>
+  <!-- popis stránky pro vyhledávače -->
+  <meta name="description" content="CALCULATRO settings.">
+  <!-- připojí vzhled stránky (barvy, písma, rozložení) ze souboru css/style.css -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- CRT efekt – tady se i zapíná/vypíná zaškrtávátkem -->
+  <script src="js/settings.js" defer></script>
+  <!-- hudba v menu a v nastavení (+ posuvník Volume) -->
+  <script src="js/music.js" defer></script>
+</head>
+<!-- TĚLO – všechno, co je na stránce vidět -->
+<body>
+  <!-- odkaz „Skip to content“ – objeví se jen po zmáčknutí Tab -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- HLAVNÍ OBSAH – obrazovka nastavení (vzhled: .screen) -->
+  <main id="main" class="screen">
+    <!-- HORNÍ LIŠTA: nadpis vlevo, tlačítka vpravo (vzhled: .screen__bar) -->
+    <header class="screen__bar">
+      <h1>Settings</h1>
+      <!-- tlačítko „Back to game“ a odkaz „Menu“ -->
+      <div class="screen__actions">
+        <a class="button button--ghost button--small" href="game.html">Back to game</a>
+        <a href="index.html">Menu</a>
+      </div>
+    </header>
+
+    <!-- obsah pod lištou -->
+    <div class="screen__body">
+      <!-- BOX S NASTAVENÍM – 2 sloupce (vzhled: .settings) -->
+      <form class="settings" id="settings-form">
+        <!-- 1. sloupec: Display -->
+        <fieldset>
+          <legend>Display</legend>
+
+          <!-- řádek Volume: popis vlevo, posuvník a číslo vpravo – hlasitost hudby (ovládá js/music.js) -->
+          <div class="field">
+            <div>
+              <label for="volume">Volume</label>
+              <p class="field__note">Key clicks and score stings.</p>
+            </div>
+            <div class="field__control">
+              <input type="range" id="volume" name="volume" min="0" max="100" value="62">
+              <output class="field__value" id="volume-value" for="volume">62</output>
+            </div>
+          </div>
+
+        </fieldset>
+
+        <!-- 2. sloupec: Display effects -->
+        <fieldset>
+          <legend>Display effects</legend>
+
+          <!-- řádek CRT mode: zaškrtávátko + popis (ovládá ho js/settings.js) -->
+          <div class="check">
+            <input type="checkbox" id="crt-mode" name="crt-mode">
+            <div>
+              <label for="crt-mode">CRT mode</label>
+              <p>Scanlines and a subtle screen-edge glow.</p>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- poznámka pod boxem -->
+      <p class="form-note">Changes are saved automatically.</p>
+      <!-- stavový text – JavaScript sem napíše „Settings saved.“ -->
+      <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+      <!-- zpráva, která se ukáže jen když má prohlížeč vypnutý JavaScript -->
+      <noscript><p class="notice">Settings are saved with JavaScript.</p></noscript>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,811 @@
+/* =====================================================
+   PÍSMA – načtení fontů ze složky fonts
+   Space Grotesk = nadpisy a čísla, Inter = běžný text.
+   Každé písmo má 2 soubory: základní a rozšířenou latinku (č, ř, ž …).
+   unicode-range říká prohlížeči, který soubor má pro který znak použít.
+   ===================================================== */
+/* Space Grotesk – základní latinka */
+@font-face{
+  font-family:"Space Grotesk";
+  src:url("../fonts/space-grotesk-var-latin.woff2") format("woff2");
+  font-weight:300 700;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Space Grotesk – rozšířená latinka */
+@font-face{
+  font-family:"Space Grotesk";
+  src:url("../fonts/space-grotesk-var-latin-ext.woff2") format("woff2");
+  font-weight:300 700;font-style:normal;font-display:swap;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* Inter – základní latinka */
+@font-face{
+  font-family:"Inter";
+  src:url("../fonts/inter-var-latin.woff2") format("woff2");
+  font-weight:100 900;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Inter – rozšířená latinka */
+@font-face{
+  font-family:"Inter";
+  src:url("../fonts/inter-var-latin-ext.woff2") format("woff2");
+  font-weight:100 900;font-style:normal;font-display:swap;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* =====================================================
+   ZÁKLAD – barvy, písmo a výchozí vzhled celé stránky
+   ===================================================== */
+/* BARVY – proměnné, které se v celém souboru používají jako var(--jméno). Změníš-li barvu tady, změní se všude. */
+:root{
+  --ink:#16170f;  /* tmavý text na světlé účtence */
+  --body:#3e3d33;  /* běžný text na účtence */
+  --paper:#f2eee5;  /* světlé pozadí účtenky (okno Game over) */
+  --paper-2:#e6e0d2;  /* tmavší pruh dole na účtence */
+  --muted:#6f6a5e;  /* šedý text na účtence */
+  --line:#d5cfc0;  /* čárkovaná čára na účtence */
+  --accent:#e94b2c;  /* oranžovočervená – najetí na tlačítka, rámeček při Tab, rekord v grafu */
+  --lime:#c7f26e;  /* limetkově zelená – tlačítko =, ukazatel, čtverečky, hlavní tlačítka */
+  --dark:#15170f;  /* hlavní tmavé pozadí stránky */
+  --dark-2:#1d2117;  /* o kousek světlejší pozadí (panely, nastavení) */
+  --dark-3:#23281b;  /* pozadí kláves a položek menu při najetí */
+  --dark-line:#2f3427;  /* tenké čáry a rámečky */
+  --dark-muted:#929686;  /* šedý popisný text */
+  --cream:#f3efe4;  /* krémově bílý hlavní text */
+}
+
+/* všechny prvky počítají šířku včetně paddingu a rámečku (snazší rozměry) */
+*,*::before,*::after{box-sizing:border-box}
+/* prohlížeč ví, že stránka je tmavá (tmavé posuvníky a formuláře) */
+html{color-scheme:dark}
+/* celá stránka: tmavé pozadí, krémový text, písmo Inter 20 px */
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;background:var(--dark);color:var(--cream);
+  font: 400 20px/1.6 "Inter","Segoe UI",Arial,sans-serif;
+}
+/* CRT EFEKT (zapíná se v Settings): dvě průhledné vrstvy přes celou obrazovku */
+body.crt-mode::before,body.crt-mode::after{
+  position:fixed;inset:0;z-index:1000;pointer-events:none;content:"";
+}
+/* CRT – vodorovné tmavé pruhy */
+body.crt-mode::before{
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,.216) 0,
+    rgba(0,0,0,.216) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+/* CRT – ztmavené okraje obrazovky */
+body.crt-mode::after{
+  background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.36) 100%);
+}
+/* všechny nadpisy: písmo Space Grotesk, těsnější řádky */
+h1,h2,h3,h4{
+  font-family:"Space Grotesk","Segoe UI",Arial,sans-serif;
+  line-height:1.1;letter-spacing:-.02em;margin:0;
+}
+/* odstavce: mezera pod nimi */
+p{margin:0 0 1em}
+/* odkazy mají barvu okolního textu (ne modrou) */
+a{color:inherit}
+/* seznamy bez teček a bez odsazení */
+ul,ol{list-style:none;margin:0;padding:0}
+/* tlačítka a formuláře používají stejné písmo jako stránka */
+button,input,select{font:inherit}
+/* nad tlačítky je kurzor ruky */
+button{cursor:pointer}
+/* atribut hidden prvek vždy schová */
+[hidden]{display:none!important}
+/* oranžový rámeček kolem prvku vybraného klávesou Tab */
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* odkaz „Skip to content“ – schovaný nad obrazovkou … */
+.skip-link{
+  position:absolute;top:-100px;left:16px;z-index:20;
+  padding:10px 14px;border-radius:3px;
+  background:var(--lime);color:var(--dark);
+  font-size: 16.25px;text-decoration:none;
+}
+/* … po zmáčknutí Tab sjede dolů na obrazovku */
+.skip-link:focus{top:16px}
+
+/* .label = malé šedé popisky VELKÝMI PÍSMENY (EXPRESSION, PRESSES, PERKS …) */
+.label{
+  margin:0 0 8px;color:var(--dark-muted);
+  font: 500 13.75px/1.3 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.16em;text-transform:uppercase;
+}
+/* .visually-hidden = na obrazovce není vidět, ale čtečka obrazovky to přečte */
+.visually-hidden{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+/* .empty = šedý text „No perks yet.“, „No data yet.“ … */
+.empty{margin:0;color:var(--dark-muted);font-size:15px}
+/* .status = stavová zpráva (např. „Settings saved.“) */
+.status{min-height:1.5em;margin:12px 0 0;color:var(--dark-muted);font-size:16.25px}
+/* .notice = upozornění s oranžovou čárou vlevo (když chybí JavaScript) */
+.notice{
+  margin:16px 0 0;padding:10px 14px;border-left:3px solid var(--accent);
+  background:var(--dark-2);color:var(--cream);font-size: 16.25px;
+}
+
+/* =====================================================
+   TLAČÍTKA A UKAZATEL POSTUPU (používají se na více stránkách)
+   ===================================================== */
+/* .button = základ všech tlačítek: krémový obdélník s textem VELKÝMI PÍSMENY */
+.button{
+  display:inline-block;padding:11px 18px;border:1px solid var(--cream);border-radius:3px;
+  background:var(--cream);color:var(--dark);text-decoration:none;
+  font: 600 15px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:.08em;text-transform:uppercase;
+}
+/* tlačítko při najetí myší zoranžoví */
+.button:hover{background:var(--accent);border-color:var(--accent);color:var(--cream)}
+/* .button--ghost = průhledné tlačítko s rámečkem (Continue endless, Main menu, Back to game) + najetí myší */
+.button--ghost{background:transparent;color:var(--cream);border-color:var(--dark-line)}
+.button--ghost:hover{background:var(--cream);border-color:var(--cream);color:var(--dark)}
+/* .button--primary = zelené tlačítko (Finish run, New run) + najetí myší */
+.button--primary{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.button--primary:hover{background:#d7ff8a;border-color:#d7ff8a}
+
+/* .meter = ukazatel postupu (progress): šedá dráha */
+.meter{
+  display:block;width:100%;height:6px;margin:14px 0 6px;
+  appearance:none;border:0;border-radius:99px;background:#262b1d;overflow:hidden;
+}
+/* barva dráhy a zelené výplně (zvlášť pro Chrome/Edge a pro Firefox) */
+.meter::-webkit-progress-bar{background:#262b1d}
+.meter::-webkit-progress-value{background:var(--lime)}
+.meter::-moz-progress-bar{background:var(--lime)}
+
+/* =====================================================
+   MENU – úvodní stránka index.html
+   ===================================================== */
+/* rozložení menu: vlevo nabídka, vpravo panel široký 320–460 px */
+.menu{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,460px);grid-template-rows:1fr;
+  min-height:100vh;min-height:100dvh;background:var(--dark);color:var(--cream);
+}
+/* levá část: obsah svisle uprostřed */
+.menu-main{
+  display:flex;flex-direction:column;justify-content:center;min-width:0;
+  padding:clamp(32px,5vw,72px);
+}
+/* velké logo CALCULATRO */
+.menu-mark{
+  margin:0;font: 700 clamp(3.75rem,7.5vw,7.5rem)/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:-.05em;
+}
+/* šedý podtitul pod logem */
+.menu-tagline{margin:12px 0 32px;color:var(--dark-muted);font-size:17.5px}
+/* seznam 4 položek pod sebou */
+.menu-list{display:grid;gap:4px;max-width:520px}
+/* jedna položka menu: číslo | název | zkratka vpravo */
+.menu-item{
+  display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;
+  width:100%;padding:12px 14px;border:1px solid transparent;border-radius:6px;
+  appearance:none;background:transparent;color:var(--cream);font: inherit;
+  text-align:left;text-decoration:none;
+}
+/* položka při najetí myší / výběru Tabem: rámeček a světlejší pozadí */
+.menu-item:hover,.menu-item:focus-visible{
+  border-color:var(--dark-line);background:var(--dark-3);
+}
+/* vypnutá položka (Continue run): průhlednější a nejde na ni kliknout */
+.menu-item:disabled,.menu-item[aria-disabled="true"]{
+  opacity:.45;pointer-events:none;cursor:not-allowed;
+}
+/* malé šedé číslo vlevo (01, 02 …) */
+.menu-item__index{
+  color:var(--dark-muted);
+  font: 500 11.25px/1 "Inter","Segoe UI",Arial,sans-serif;letter-spacing:.1em;
+}
+/* název položky (NEW RUN, STATS …) */
+.menu-item__label{
+  font: 600 20px/1.2 "Space Grotesk","Segoe UI",Arial,sans-serif;letter-spacing:.02em;
+}
+/* šedá zkratka vpravo (ENTER, S, ESC) */
+.menu-item__meta{
+  color:var(--dark-muted);
+  font: 500 11.25px/1 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+/* pravý panel „Current run“ s čarou vlevo */
+.menu-side{
+  display:flex;flex-direction:column;min-width:0;
+  padding:clamp(24px,3vw,36px);
+  border-left:1px solid var(--dark-line);background:#12140e;
+}
+/* šedé popisky v pravém panelu */
+.menu-side .label{color:var(--dark-muted)}
+/* box s aktuální hrou */
+.menu-run{
+  margin-bottom:18px;padding:14px;
+  border:1px solid var(--dark-line);border-radius:8px;background:#161910;
+}
+/* ukazatel postupu v boxu */
+.menu-run .meter{margin:12px 0 6px}
+/* velké číslo kola v boxu */
+.menu-run__round{
+  margin:4px 0 10px;
+  font: 700 clamp(60px,5vw,80px)/.9 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:-.04em;font-variant-numeric:tabular-nums;
+}
+/* řádky Score / Target s čarou pod sebou */
+.menu-run__row{
+  display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+  border-bottom:1px solid var(--dark-line);
+  color:var(--dark-muted);
+  font: 500 12.5px/1.4 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+/* hodnoty v řádcích (krémové, tučné) */
+.menu-run__row strong{
+  color:var(--cream);font-weight:600;font-variant-numeric:tabular-nums;
+}
+/* poznámka pod ukazatelem */
+.menu-run__note{margin:6px 0 0;color:var(--dark-muted);font-size:13.75px}
+/* seznam perků a text „No perks yet.“ v pravém panelu */
+.menu-side .perk-list{margin-top:4px}
+.menu-side .empty{color:var(--dark-muted)}
+
+/* =====================================================
+   HRA – stránka game.html
+   ===================================================== */
+/* celá herní obrazovka (sloupec přes celou výšku okna) */
+.game{
+  display:flex;flex-direction:column;
+  min-height:100vh;min-height:100dvh;
+  padding:clamp(14px,2.5vw,28px);background:var(--dark);color:var(--cream);
+}
+/* obal horní lišty a hrací plochy */
+.game__inner{
+  display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;
+  width:100%;margin:0;
+}
+/* HORNÍ LIŠTA: CALCULATRO · ROUND · TARGET · odkazy, s čarou dole */
+.game__bar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;min-width:0;
+  padding:0 2px 12px;border-bottom:1px solid var(--dark-line);
+  color:var(--dark-muted);
+  font: 500 12.5px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+/* odstavce v liště bez mezer */
+.game__bar p{margin:0}
+/* čísla v liště (kolo, cíl) – krémová a tučná */
+.game__bar strong{color:var(--cream);font-weight:600;margin-left:3px;font-variant-numeric:tabular-nums}
+/* logo v liště */
+.game__brand{
+  color:var(--cream);font: 700 15px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:.03em;
+}
+/* šedá druhá půlka loga „ULATRO“ */
+.game__brand span{color:var(--dark-muted);font-weight:500}
+/* odkazy Menu / Stats / Settings – zarovnané doprava */
+.game__links{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:14px;min-width:0}
+/* barva odkazů v liště + zelená při najetí myší */
+.game__links a{color:var(--dark-muted);text-decoration:none;font-size:12.5px}
+.game__links a:hover{color:var(--lime)}
+
+/* HRACÍ PLOCHA: vlevo hra, vpravo boční panel široký 220–340 px */
+.game__body{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,22vw,340px);
+  flex:1;gap:clamp(12px,1.5vw,24px);min-width:0;min-height:0;padding-top:14px;
+}
+/* levá část: displej, ukazatel a klávesnice pod sebou */
+.game__main{display:flex;flex-direction:column;min-height:0}
+
+/* DISPLEJ s rámečkem: vlevo výraz, vpravo velké skóre */
+.expression{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+  flex:1;min-width:0;min-height:clamp(180px,26vh,320px);
+  column-gap:12px;align-items:end;align-content:center;
+  padding:clamp(16px,2vw,28px) clamp(20px,2.5vw,36px);
+  border:1px solid var(--dark-line);border-radius:8px;
+}
+/* popisek „EXPRESSION“ */
+.expression .label{grid-column:1;grid-row:1;margin:0}
+/* naťukaný výraz – velké písmo */
+.expression__tokens{
+  grid-column:1;grid-row:2;margin:4px 0 0;
+  font: 500 clamp(40px,3.75vw,65px)/1 "Space Grotesk","Segoe UI",Arial,sans-serif;letter-spacing:.02em;
+}
+/* šedý text „Press a key to start.“ (než hráč poprvé zmáčkne klávesu) */
+.expression__placeholder{
+  color:var(--dark-muted);
+  font: 400 clamp(15px,1.25vw,18.75px)/1.4 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:0;
+}
+/* šedé operátory ve výrazu (zatím se nepoužívá) */
+.expression__tokens .op{color:var(--dark-muted);font-size:clamp(30px,3vw,47.5px)}
+/* VELKÉ SKÓRE vpravo */
+.expression__score{
+  grid-column:2;grid-row:1/3;align-self:center;margin:0;text-align:right;
+  font: 700 clamp(70px,7.5vw,120px)/.9 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+}
+/* číslo skóre přebírá velké písmo */
+.expression__score strong{font:inherit}
+/* malé šedé „/ cíl“ vedle skóre */
+.expression__score span{
+  margin-left:4px;color:var(--dark-muted);
+  font: 500 clamp(15px,1.25vw,20px)/1 "Inter","Segoe UI",Arial,sans-serif;letter-spacing:0;
+}
+/* řádek pod skóre (zatím prázdný) */
+.expression__base{
+  grid-column:2;grid-row:3;margin:2px 0 0;text-align:right;
+  color:var(--dark-muted);font-size: clamp(12.5px,1vw,15px);
+}
+/* text pod ukazatelem: „x % of target“ vlevo, „x left“ vpravo */
+.meter__note{
+  display:flex;justify-content:space-between;gap:12px;margin:6px 2px 10px;
+  color:var(--dark-muted);
+  font: 500 11.25px/1.3 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+
+/* KLÁVESNICE: mřížka 5 sloupců, všechny řádky stejně vysoké */
+.keypad{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  flex:1;gap:clamp(6px,.7vw,10px);min-width:0;min-height:0;grid-auto-rows:1fr;
+}
+/* .key = jedna klávesa (tmavá, krémové číslo) */
+.key{
+  display:grid;place-items:center;min-height:48px;padding:4px;
+  appearance:none;border:1px solid var(--dark-line);border-radius:6px;
+  background:var(--dark-3);color:var(--cream);
+  font: 500 clamp(20px,1.5vw,25px)/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  text-align:center;text-decoration:none;
+}
+/* klávesa při najetí myší */
+.key:hover{background:#2c3224}
+/* .key--fn = funkční klávesy (šipky, Backspace) – tmavší, malé písmo */
+.key--fn{
+  background:#171a12;color:var(--dark-muted);
+  font: 500 11.25px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+/* šipky ← → jsou větší */
+.key--arrow{font-size: 22.5px;letter-spacing:0;line-height:1}
+/* klávesa přes 2 nebo 3 sloupce (0, =, Backspace) */
+.key--span2{grid-column:span 2}
+.key--span3{grid-column:span 3}
+/* .key--op = operátory + − × (oranžové) + najetí myší */
+.key--op{background:#2a1b15;border-color:#3d241b;color:#ff7a5c;font-size:23.75px}
+.key--op:hover{background:#3a241b}
+/* .key--eq = zelené tlačítko „=“ + najetí myší */
+.key--eq{background:var(--lime);border-color:var(--lime);color:var(--dark);font-weight:700}
+.key--eq:hover{background:#d7ff8a}
+/* zamčená klávesa: průhledná s čárkovaným rámečkem */
+.key:disabled{background:transparent;border:1px dashed #363c2d;color:#555a4b;cursor:not-allowed}
+.key:disabled:hover{background:transparent}
+
+/* PRAVÝ PANEL: boxy pod sebou */
+.game__side{display:flex;flex-direction:column;gap:10px;min-height:0}
+/* .side-box = box s rámečkem (Presses, Perks) */
+.side-box{padding:10px;border:1px solid var(--dark-line);border-radius:8px;background:#12140e}
+/* nadpisy boxů */
+.side-box h3.label{margin:0 0 6px;color:var(--dark-muted)}
+/* text „0 used · 3 left“ */
+.presses{margin:0 0 8px;color:var(--cream);font-size:15px}
+/* ČTVEREČKY zmáčknutí: zelený = ještě zbývá */
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dots span{
+  display:block;flex:0 0 16px;width:16px;height:16px;
+  border:1px solid var(--lime);border-radius:3px;background:var(--lime);
+}
+/* šedý čtvereček = použitý */
+.dots .is-used{border-color:#555a4b;background:#555a4b}
+/* nápověda „Press = to submit“ dole v panelu */
+.side-hint{
+  margin:auto 0 0;padding-top:10px;border-top:1px solid var(--dark-line);
+  color:var(--dark-muted);text-align:center;
+  font: 500 11.25px/1.5 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+/* zvýrazněné „=“ v nápovědě */
+.side-hint strong{color:var(--cream)}
+
+/* SEZNAM PERKŮ (v pravém panelu hry i v menu) */
+.perk-list{display:grid;gap:8px}
+/* jeden perk v seznamu – box s rámečkem */
+.perk-list li{
+  display:flex;align-items:center;gap:10px;
+  padding:8px;border:1px solid var(--dark-line);border-radius:6px;background:#161910;
+}
+/* vypnutý perk (zatím se nepoužívá) */
+.perk-list li.is-off{opacity:.45}
+/* ikonka perku (zatím se nepoužívá) */
+.perk-list__glyph{
+  display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;
+  border-radius:4px;background:#242a1c;color:var(--lime);
+  font: 700 13.75px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+}
+/* tučný název perku (zatím se nepoužívá) */
+.perk-list strong{
+  display:block;font: 600 13.75px/1.3 "Inter","Segoe UI",Arial,sans-serif;letter-spacing:.03em;
+}
+/* malý popisek perku (zatím se nepoužívá) */
+.perk-list small{display:block;color:var(--dark-muted);font-size:12.5px}
+
+/* =====================================================
+   OBRAZOVKY NASTAVENÍ A STATISTIK – společný vzhled (settings.html, stats.html)
+   ===================================================== */
+/* celá obrazovka */
+.screen{
+  display:flex;flex-direction:column;
+  min-height:100vh;min-height:100dvh;
+  padding:clamp(16px,3vw,32px);background:var(--dark);color:var(--cream);
+}
+/* horní lišta: nadpis vlevo, tlačítka vpravo, čára dole */
+.screen__bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;
+  padding-bottom:16px;border-bottom:1px solid var(--dark-line);
+}
+/* nadpis SETTINGS / STATS */
+.screen__bar h1{
+  font: 600 17.5px/1.2 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+/* skupina tlačítek vpravo v liště */
+.screen__actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+/* odkaz „Menu“ v liště – šedý, VELKÁ PÍSMENA, krémový při najetí */
+.screen__bar a{
+  color:var(--dark-muted);text-decoration:none;
+  font: 500 13.75px/1 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.screen__bar a:hover{color:var(--cream)}
+/* tlačítko „Back to game“ v liště – barva textu (i při najetí myší) */
+.screen__bar .button{color:var(--cream)}
+.screen__bar .button--ghost:hover{color:var(--dark)}
+/* .button--small = menší tlačítko */
+.button--small{padding:8px 12px;font-size:12.5px}
+/* obsah pod lištou */
+.screen__body{
+  flex:1;width:100%;min-width:0;margin:0;
+  padding:clamp(20px,3vw,36px) 0;
+}
+/* široká varianta obsahu (statistiky) */
+.screen__body--wide{width:100%}
+
+/* =====================================================
+   VYSKAKOVACÍ OKNA ve hře (Round cleared, Game over)
+   ===================================================== */
+/* okno: šířka max. 720 px, bez vlastního rámečku */
+.dialog{
+  width:min(92vw,720px);max-height:90vh;padding:0;border:0;border-radius:12px;
+  background:transparent;color:var(--cream);
+}
+/* širší okno „Round cleared“ */
+.dialog--wide{width:min(92vw,760px)}
+/* ztmavení stránky za oknem */
+.dialog::backdrop{background:rgba(21,23,15,.78)}
+/* vnitřek okna: tmavý panel s rámečkem (když se nevejde, jde posouvat) */
+.dialog__panel{
+  max-height:90vh;overflow:auto;padding:clamp(20px,4vw,32px);
+  border:1px solid var(--dark-line);border-radius:12px;background:var(--dark);
+}
+/* šedé popisky v okně + zelený popisek „Round X cleared“ */
+.dialog .label{color:var(--dark-muted)}
+.dialog .label--lime{color:var(--lime)}
+/* velký nadpis okna (+ zelená část nadpisu) */
+.dialog__panel > h2{font-size: clamp(1.875rem,3.75vw,2.5rem);margin:0 0 6px}
+.dialog__panel > h2 span{color:var(--lime)}
+/* OKNO ROUND CLEARED: vše na střed */
+.clear-panel{text-align:center}
+/* velké skóre „14 / 12“ */
+.clear-score{
+  margin:12px 0 0;
+  font: 700 50px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+/* malé šedé „/ cíl“ */
+.clear-score span{
+  margin-left:4px;color:var(--dark-muted);
+  font: 500 15px/1 "Inter","Segoe UI",Arial,sans-serif;
+}
+/* popisek „Choose one“ */
+.pick-label{margin:14px 0 0}
+/* KARTY PERKŮ: 3 vedle sebe */
+.perk-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  max-width:720px;margin:10px auto 0;text-align:left;
+}
+/* jedna karta perku (je to tlačítko) */
+.perk-card{
+  display:flex;flex-direction:column;min-height:150px;padding:14px;
+  appearance:none;border:1px solid var(--dark-line);border-radius:8px;
+  background:#191c13;color:var(--cream);font: inherit;text-align:left;
+}
+/* karta při najetí myší: zelený rámeček */
+.perk-card:hover{border-color:var(--lime)}
+/* štítek na kartě + vzácná oranžová varianta (zatím se nepoužívá) */
+.perk-card__tag{
+  margin:0 0 8px;color:var(--dark-muted);
+  font: 500 11.25px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.perk-card__tag--rare{color:var(--accent)}
+/* velká ikonka na kartě (zatím se nepoužívá) */
+.perk-card__glyph{
+  margin:0 0 6px;color:var(--lime);
+  font: 700 30px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+}
+/* nadpis na kartě (zatím se nepoužívá – karty mají <strong>) */
+.perk-card h3,.perk-card h4{font-size: 16.25px;margin:0 0 4px}
+/* popis na kartě (zatím se nepoužívá – karty mají <span>) */
+.perk-card__desc{margin:0 0 12px;color:var(--dark-muted);font-size: 13.75px;line-height:1.5}
+/* klávesová zkratka na kartě (zatím se nepoužívá) */
+.perk-card__key{
+  margin:auto 0 0;color:var(--dark-muted);
+  font: 500 11.25px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+
+/* OKNO GAME OVER: vše na střed */
+.over-panel{text-align:center}
+/* ÚČTENKA – světlý papírek uprostřed */
+.receipt{
+  max-width:340px;margin:0 auto;padding:18px;
+  border-radius:2px;background:var(--paper);color:var(--ink);text-align:left;
+}
+/* horní řádek účtenky: CALCULATRO … RUN 3 */
+.receipt__top{
+  display:flex;justify-content:space-between;gap:12px;color:var(--muted);
+  font: 500 11.25px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+/* nápis GAME OVER / YOU WON! */
+.receipt__title{
+  margin:9px 0 0;text-align:center;color:var(--ink);
+  font: 700 12.5px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.22em;text-transform:uppercase;
+}
+/* velké konečné skóre */
+.receipt__score{
+  margin:10px 0 0;text-align:center;
+  font: 700 75px/.9 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:-.04em;font-variant-numeric:tabular-nums;
+}
+/* popisek „Final score“ */
+.receipt .label{margin:4px 0 14px;text-align:center;color:var(--muted)}
+/* shrnutí pod čárkovanou čarou */
+.receipt dl{margin:0;padding-top:10px;border-top:1px dashed var(--line)}
+/* řádky shrnutí: popis vlevo, hodnota vpravo (zatím se nepoužívá – shrnutí je jen jeden text) */
+.receipt dl div{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:4px 0;color:var(--body);font-size: 15px;
+}
+.receipt dt{margin:0}
+.receipt dd{margin:0;color:var(--ink);font-weight:600}
+/* šedý pruh dole: PERSONAL BEST */
+.receipt__best{
+  display:flex;justify-content:space-between;gap:12px;
+  margin:12px -18px -18px;padding:10px 18px;background:var(--paper-2);
+  font: 600 12.5px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+/* řada tlačítek pod oknem */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+/* tlačítka u účtenky jsou uprostřed */
+.over-panel .actions{justify-content:center;margin-top:18px}
+
+/* =====================================================
+   NASTAVENÍ – settings.html
+   ===================================================== */
+/* box s nastavením: 2 sloupce */
+.settings{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);
+  width:100%;min-width:0;padding:clamp(20px,3vw,32px);border:1px solid var(--dark-line);
+  border-radius:8px;background:var(--dark-2);
+}
+/* skupiny nastavení bez rámečku */
+.settings fieldset{border:0;padding:0;margin:0;min-width:0}
+/* nadpisy skupin (Display, Display effects) */
+.settings legend{
+  margin-bottom:8px;padding:0;color:var(--cream);
+  font: 700 22.5px/1.2 "Space Grotesk","Segoe UI",Arial,sans-serif;
+}
+/* řádek nastavení: popis vlevo, ovládání vpravo, čára dole */
+.field{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:0;
+  padding:12px 0;border-bottom:1px solid var(--dark-line);
+}
+/* název nastavení */
+.field label{font-weight:500}
+/* levá část řádku se smí zmenšit */
+.field > div{min-width:0}
+/* šedá poznámka pod názvem */
+.field__note{margin:2px 0 0;color:var(--dark-muted);font-size: 15px;overflow-wrap:anywhere}
+/* pravá část: posuvník a číslo */
+.field__control{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+/* rozbalovací seznam (zatím se nepoužívá) */
+.field select{
+  min-width:140px;padding:6px 8px;border:1px solid var(--dark-line);border-radius:3px;
+  background:var(--dark);color:var(--cream);
+}
+/* posuvník hlasitosti – zelený */
+.field input[type="range"]{width:180px;accent-color:var(--lime)}
+/* číslo vedle posuvníku (62) */
+.field__value{
+  min-width:24px;text-align:right;
+  font: 600 15px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+/* řádek se zaškrtávátkem (CRT mode) */
+.check{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px 0;border-bottom:1px solid var(--dark-line);
+}
+/* zelené zaškrtávátko */
+.check input{
+  flex:0 0 18px;width:18px;height:18px;margin:2px 0 0;accent-color:var(--lime);
+}
+/* název a šedý popis u zaškrtávátka */
+.check label{font-weight:500}
+.check p{margin:2px 0 0;color:var(--dark-muted);font-size:15px}
+/* poslední řádek ve skupině nemá čáru dole */
+.settings .field:last-child,.settings .check:last-child{border-bottom:0}
+/* text „Changes are saved automatically.“ */
+.form-note{margin:16px 0 0;color:var(--dark-muted);font-size:15px}
+
+/* =====================================================
+   STATISTIKY – stats.html
+   ===================================================== */
+/* 4 DLAŽDICE vedle sebe (Best score, Runs, Win rate, Best streak) */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+/* mřížky a panely se smí zmenšit (aby nepřetékaly) */
+.stat-grid,.stats-grid,.panel{min-width:0}
+/* jedna dlaždice */
+.stat{padding:16px;border:1px solid var(--dark-line);background:var(--dark-2)}
+/* nadpis dlaždice */
+.stat h2{
+  margin:0;color:var(--dark-muted);
+  font: 500 12.5px/1.3 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+/* velké číslo v dlaždici */
+.stat__value{
+  margin:8px 0 2px;color:var(--cream);
+  font: 700 clamp(40px,3.75vw,55px)/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+}
+/* šedá poznámka pod číslem */
+.stat__note{margin:0;color:var(--dark-muted);font-size:13.75px}
+/* 2 panely vedle sebe (graf je širší, vedle Key heat) */
+.stats-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:12px}
+/* .panel = box s rámečkem (Recent runs) */
+.panel{padding:20px;border:1px solid var(--dark-line);background:var(--dark-2);color:var(--cream)}
+/* nadpis panelu */
+.panel h2{font-size: 25px;margin:0 0 12px;color:var(--cream)}
+/* .panel--dark = tmavší panel (graf, Key heat) */
+.panel--dark{border-color:var(--dark-line);background:var(--dark);color:var(--cream)}
+.panel--dark h2{color:var(--cream)}
+
+/* GRAF: sloupce vedle sebe, rostou zdola */
+.chart{display:flex;align-items:flex-end;gap:6px;height:clamp(180px,28vh,300px)}
+/* text „No data yet.“ uprostřed grafu */
+.chart > .empty{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:auto;align-self:center;text-align:center;color:var(--dark-muted);
+}
+/* jeden sloupec grafu */
+.chart li{display:flex;flex-direction:column;height:100%;flex:1;min-width:0}
+/* prostor pro sloupec */
+.chart__track{position:relative;flex:1;min-height:0}
+/* šedý sloupec (výšku nastavuje JavaScript) */
+.chart__bar{position:absolute;right:0;bottom:0;left:0;background:#2c3224;border-radius:2px 2px 0 0}
+/* oranžový sloupec = rekord */
+.chart__bar--record{background:var(--accent)}
+/* popisek pod sloupcem (#1, #2 …) */
+.chart__label{
+  margin-top:6px;color:var(--dark-muted);text-align:center;white-space:nowrap;
+  font: 500 11.25px/1.2 "Inter","Segoe UI",Arial,sans-serif;
+}
+/* legenda pod grafem „Record: …“ */
+.chart__legend{margin:12px 0 0;color:var(--dark-muted);font-size:13.75px}
+/* oranžový čtvereček v legendě */
+.chart__legend-swatch{
+  display:inline-block;width:10px;height:10px;margin-right:6px;
+  background:var(--accent);vertical-align:-1px;
+}
+/* hodnota rekordu */
+.chart__legend strong{color:var(--cream);font-weight:600}
+
+/* KEY HEAT: řádek políček vedle sebe */
+.heat{display:flex;gap:5px;min-height:32px}
+/* text „No data yet.“ */
+.heat > .empty{
+  display:flex;align-items:center;justify-content:center;
+  flex:1;align-self:center;text-align:center;color:var(--dark-muted);
+}
+/* každé políčko stejně široké */
+.heat li{flex:1}
+/* políčko klávesy – sytost zelené nastavuje JavaScript (--heat-intensity) */
+.heat span{
+  display:grid;place-items:center;height:clamp(32px,4vh,48px);border-radius:4px;
+  background:rgba(199,242,110,var(--heat-intensity,.12));color:var(--cream);
+  font: 600 15px/1 "Space Grotesk","Segoe UI",Arial,sans-serif;
+}
+/* poznámka pod Key heat */
+.heat__note{margin:10px 0 0;color:var(--dark-muted);font-size:13.75px}
+
+/* TABULKA Recent runs: na úzké obrazovce jde posouvat do strany */
+.table-wrap{overflow-x:auto}
+/* tabulka */
+table{width:100%;min-width:480px;border-collapse:collapse;font-size:16.25px}
+/* popisek tabulky (je skrytý) */
+caption{text-align:left;font-weight:600;margin-bottom:8px}
+/* buňky s čarou dole */
+th,td{padding:8px 0;border-bottom:1px solid var(--dark-line);text-align:left}
+/* záhlaví sloupců (RUN, SCORE …) */
+th{
+  color:var(--dark-muted);
+  font: 500 12.5px/1.3 "Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+/* záhlaví řádku (zatím se nepoužívá) */
+tbody th{color:var(--cream);font-weight:600}
+/* buňka „No runs yet.“ */
+td.empty{padding:16px 0;color:var(--dark-muted)}
+
+/* =====================================================
+   MENŠÍ OBRAZOVKY (tablet, mobil)
+   Pravidla uvnitř @media platí jen, když je okno užší než daná šířka.
+   ===================================================== */
+/* do šířky 900 px */
+@media (max-width:900px){
+  /* menu: nabídka a panel pod sebou */
+  .menu{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .menu-main{min-height:60vh}
+  .menu-side{border-top:1px solid var(--dark-line);border-left:0}
+  .menu-run{max-width:420px}
+  /* hra: boční panel pod klávesnicí, boxy v něm vedle sebe */
+  .game__body{grid-template-columns:1fr}
+  .game__side{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .side-hint{grid-column:1/-1;margin-top:0}
+  /* statistiky a nastavení: jeden sloupec */
+  .stats-grid{grid-template-columns:1fr}
+  .settings{grid-template-columns:1fr}
+}
+
+/* do šířky 720 px */
+@media (max-width:720px){
+  /* dlaždice statistik 2 × 2 */
+  .stat-grid{grid-template-columns:1fr 1fr}
+  /* karty perků pod sebou */
+  .perk-cards{grid-template-columns:1fr;max-width:420px}
+  /* řádky nastavení: ovládání pod popisem */
+  .field{flex-wrap:wrap;align-items:flex-start}
+  .field__control{width:100%}
+  .field input[type="range"]{flex:1;width:auto}
+  .settings{padding:18px}
+  /* menší okraje v oknech */
+  .dialog__panel{padding:18px}
+}
+
+/* do šířky 480 px (mobil na výšku) */
+@media (max-width:480px){
+  /* dlaždice a boxy v jednom sloupci */
+  .stat-grid{grid-template-columns:1fr}
+  .game__side{grid-template-columns:1fr}
+  /* menší výraz a skóre */
+  .expression__tokens{font-size:30px}
+  .expression__score{font-size:42.5px}
+  /* menší klávesy */
+  .key{min-height:40px;font-size:18.75px}
+  .key--op{font-size:21.25px}
+  .key--fn{font-size:10px}
+  /* menší popisky grafu a políčka Key heat */
+  .chart__label{font-size:10px}
+  .heat span{height:28px;font-size:12.5px}
+  /* karty perků bez minimální výšky */
+  .perk-card{min-height:0}
+  /* (tenhle řádek je navíc – výšku 28px už nastavuje pravidlo .heat span o kousek výš) */
+  .heat span{height:28px}
+}

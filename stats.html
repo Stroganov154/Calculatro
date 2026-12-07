@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<!-- HLAVIČKA – nastavení stránky, která nejsou vidět (název, styly, skripty) -->
+<head>
+  <!-- kódování znaků, aby fungovaly speciální znaky (×, −, —) -->
+  <meta charset="utf-8">
+  <!-- správná velikost stránky na mobilu -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- název stránky v záložce prohlížeče -->
+  <title>Stats — CALCULATRO</title>
+  <!-- popis stránky pro vyhledávače -->
+  <meta name="description" content="CALCULATRO statistics.">
+  <!-- připojí vzhled stránky (barvy, písma, rozložení) ze souboru css/style.css -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- skript, který vypíše statistiky -->
+  <script src="js/stats.js" defer></script>
+  <!-- CRT efekt z nastavení (pruhy přes obrazovku) -->
+  <script src="js/settings.js" defer></script>
+</head>
+<!-- TĚLO – všechno, co je na stránce vidět -->
+<body>
+  <!-- odkaz „Skip to content“ – objeví se jen po zmáčknutí Tab -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- HLAVNÍ OBSAH – obrazovka statistik (vzhled: .screen) -->
+  <main id="main" class="screen">
+    <!-- HORNÍ LIŠTA: nadpis vlevo, tlačítka vpravo (vzhled: .screen__bar) -->
+    <header class="screen__bar">
+      <h1>Stats</h1>
+      <!-- tlačítko „Back to game“ a odkaz „Menu“ -->
+      <div class="screen__actions">
+        <a class="button button--ghost button--small" href="game.html">Back to game</a>
+        <a href="index.html">Menu</a>
+      </div>
+    </header>
+
+    <!-- obsah pod lištou -->
+    <div class="screen__body screen__body--wide">
+      <!-- 4 DLAŽDICE vedle sebe (vzhled: .stat-grid a .stat) – čísla vyplňuje JavaScript -->
+      <div class="stat-grid">
+        <!-- dlaždice: nejlepší skóre -->
+        <article class="stat">
+          <h2>Best score</h2>
+          <p class="stat__value" id="stat-best">0</p>
+          <p class="stat__note" id="stat-best-note">Highest score in one run</p>
+        </article>
+        <!-- dlaždice: počet dohraných her -->
+        <article class="stat">
+          <h2>Runs</h2>
+          <p class="stat__value" id="stat-runs">0</p>
+          <p class="stat__note" id="stat-runs-note">Completed runs</p>
+        </article>
+        <!-- dlaždice: kolik procent her hráč vyhrál -->
+        <article class="stat">
+          <h2>Win rate</h2>
+          <p class="stat__value" id="stat-win-rate">0 %</p>
+          <p class="stat__note" id="stat-win-rate-note">Runs that cleared round 12</p>
+        </article>
+        <!-- dlaždice: nejvyšší dosažené kolo -->
+        <article class="stat">
+          <h2>Best streak</h2>
+          <p class="stat__value" id="stat-streak">0</p>
+          <p class="stat__note" id="stat-streak-note">Highest round reached</p>
+        </article>
+      </div>
+
+      <!-- DVA PANELY vedle sebe: graf a Key heat (vzhled: .stats-grid) -->
+      <div class="stats-grid">
+        <!-- panel s grafem posledních 10 her – sloupce vytváří JavaScript (vzhled: .chart) -->
+        <section class="panel panel--dark" aria-labelledby="trend-title">
+          <h2 id="trend-title">Last ten runs</h2>
+          <ol class="chart" id="runs-chart">
+            <li class="empty">No data yet.</li>
+          </ol>
+          <!-- legenda pod grafem: oranžový čtvereček = rekord -->
+          <p class="chart__legend"><span class="chart__legend-swatch" aria-hidden="true"></span>Record: <strong id="record-value">—</strong></p>
+        </section>
+
+        <!-- panel Key heat – jak často se mačkala která klávesa (vzhled: .heat) -->
+        <section class="panel panel--dark" aria-labelledby="heat-title">
+          <h2 id="heat-title">Key heat</h2>
+          <ul class="heat" id="key-heat">
+            <li class="empty">No data yet.</li>
+          </ul>
+          <p class="heat__note">Number and operator key presses across all runs.</p>
+        </section>
+      </div>
+
+      <!-- TABULKA posledních her (vzhled: .panel a table) -->
+      <section class="panel" aria-labelledby="runs-title">
+        <h2 id="runs-title">Recent runs</h2>
+        <!-- obal tabulky – na úzké obrazovce jde posouvat do strany -->
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Recent runs</caption>
+            <!-- záhlaví tabulky: Run, Score, Round, Perk -->
+            <thead>
+              <tr>
+                <th scope="col">Run</th>
+                <th scope="col">Score</th>
+                <th scope="col">Round</th>
+                <th scope="col">Perk</th>
+              </tr>
+            </thead>
+            <!-- řádky tabulky – vyplňuje JavaScript -->
+            <tbody id="recent-runs">
+              <tr><td class="empty" colspan="4">No runs yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- stavový text (zatím ho nic nevyplňuje) -->
+      <p class="status" id="stats-status" role="status" aria-live="polite"></p>
+      <!-- zpráva, která se ukáže jen když má prohlížeč vypnutý JavaScript -->
+      <noscript><p class="notice">Stats are loaded with JavaScript.</p></noscript>
+    </div>
+  </main>
+</body>
+</html>

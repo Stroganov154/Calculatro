@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<!-- HLAVIČKA – nastavení stránky, která nejsou vidět (název, styly, skripty) -->
+<head>
+  <!-- kódování znaků, aby fungovaly speciální znaky (×, −, —) -->
+  <meta charset="utf-8">
+  <!-- správná velikost stránky na mobilu -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- název stránky v záložce prohlížeče -->
+  <title>CALCULATRO — menu</title>
+  <!-- popis stránky pro vyhledávače -->
+  <meta name="description" content="Calculatro — a calculator that turns into a game. Build an expression, beat the target, and pick a perk.">
+  <!-- připojí vzhled stránky (barvy, písma, rozložení) ze souboru css/style.css -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- CRT efekt z nastavení (pruhy přes obrazovku) -->
+  <script src="js/settings.js" defer></script>
+  <!-- hudba v menu a v nastavení (+ posuvník Volume) -->
+  <script src="js/music.js" defer></script>
+</head>
+<!-- TĚLO – všechno, co je na stránce vidět -->
+<body>
+  <!-- odkaz „Skip to content“ – objeví se jen po zmáčknutí Tab -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- HLAVNÍ OBSAH – menu: vlevo nabídka, vpravo panel „Current run“ (vzhled: .menu) -->
+  <main id="main" class="menu">
+    <!-- LEVÁ ČÁST: logo, podtitul a nabídka -->
+    <div class="menu-main">
+      <!-- velké logo CALCULATRO -->
+      <h1 class="menu-mark">CALCULATRO</h1>
+      <!-- šedý podtitul pod logem -->
+      <p class="menu-tagline">A calculator that turns into a game.</p>
+
+      <!-- NABÍDKA – 4 položky pod sebou (vzhled: .menu-list a .menu-item) -->
+      <nav aria-label="Game menu">
+        <ul class="menu-list">
+          <!-- 01 Continue run – zatím vždy vypnuté (disabled), nic ho nezapíná -->
+          <li>
+            <button class="menu-item" type="button" id="continue-run" disabled>
+              <span class="menu-item__index">01</span>
+              <span class="menu-item__label">CONTINUE RUN</span>
+              <span class="menu-item__meta" id="continue-meta">NO RUN</span>
+            </button>
+          </li>
+          <!-- 02 New run – odkaz na hru -->
+          <li>
+            <a class="menu-item" href="game.html" id="new-run">
+              <span class="menu-item__index">02</span>
+              <span class="menu-item__label">NEW RUN</span>
+              <span class="menu-item__meta">ENTER</span>
+            </a>
+          </li>
+          <!-- 03 Stats – odkaz na statistiky -->
+          <li>
+            <a class="menu-item" href="stats.html">
+              <span class="menu-item__index">03</span>
+              <span class="menu-item__label">STATS</span>
+              <span class="menu-item__meta">S</span>
+            </a>
+          </li>
+          <!-- 04 Settings – odkaz na nastavení -->
+          <li>
+            <a class="menu-item" href="settings.html">
+              <span class="menu-item__index">04</span>
+              <span class="menu-item__label">SETTINGS</span>
+              <span class="menu-item__meta">ESC</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- PRAVÝ PANEL „Current run“ – zatím jen statický, JavaScript ho nevyplňuje (vzhled: .menu-side) -->
+    <aside class="menu-side" aria-labelledby="menu-run-title">
+      <h2 class="label" id="menu-run-title">Current run</h2>
+
+      <!-- box s aktuální hrou (vzhled: .menu-run) -->
+      <div class="menu-run" id="menu-run">
+        <!-- text, když žádná hra neběží -->
+        <p class="empty" id="menu-run-empty">No active run.</p>
+
+        <!-- údaje o rozehrané hře – zatím skryté (hidden) -->
+        <div id="menu-run-data" hidden>
+          <p class="menu-run__round" id="menu-run-round">—</p>
+          <div class="menu-run__row"><span>Score</span><strong id="menu-run-score">—</strong></div>
+          <div class="menu-run__row"><span>Target</span><strong id="menu-run-target">—</strong></div>
+          <progress class="meter" id="menu-run-progress" value="0" max="1">0 %</progress>
+          <p class="menu-run__note" id="menu-run-note">—</p>
+        </div>
+      </div>
+
+      <!-- nadpis a seznam perků v menu (zatím prázdný) -->
+      <h3 class="label">Perks · 1 of 3</h3>
+      <ul class="perk-list" id="menu-perks"></ul>
+      <p class="empty" id="menu-perks-empty">No perks yet.</p>
+    </aside>
+  </main>
+</body>
+</html>

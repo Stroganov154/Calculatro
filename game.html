@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="en">
+<!-- HLAVIČKA – nastavení stránky, která nejsou vidět (název, styly, skripty) -->
+<head>
+  <!-- kódování znaků, aby fungovaly speciální znaky (×, −, —) -->
+  <meta charset="utf-8">
+  <!-- správná velikost stránky na mobilu -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- název stránky v záložce prohlížeče -->
+  <title>Game — CALCULATRO</title>
+  <!-- popis stránky pro vyhledávače -->
+  <meta name="description" content="CALCULATRO game screen.">
+  <!-- připojí vzhled stránky (barvy, písma, rozložení) ze souboru css/style.css -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- herní logika (defer = spustí se až po načtení celé stránky) -->
+  <script src="js/script.js" defer></script>
+  <!-- CRT efekt z nastavení (pruhy přes obrazovku) -->
+  <script src="js/settings.js" defer></script>
+</head>
+<!-- TĚLO – všechno, co je na stránce vidět -->
+<body>
+  <!-- odkaz „Skip to content“ – objeví se jen po zmáčknutí Tab a skočí rovnou na hru -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- HLAVNÍ OBSAH – herní obrazovka (vzhled: .game ve style.css) -->
+  <main id="main" class="game">
+    <!-- neviditelné nadpisy jen pro čtečky obrazovky (třída visually-hidden) -->
+    <h1 class="visually-hidden">Game</h1>
+    <h2 class="visually-hidden">Play area</h2>
+
+    <!-- obal celé hry: horní lišta + hrací plocha -->
+    <div class="game__inner">
+      <!-- HORNÍ LIŠTA: logo, číslo kola, cíl a odkazy (vzhled: .game__bar) -->
+      <div class="game__bar">
+        <!-- logo CALCULATRO (druhá půlka „ULATRO“ je šedá) -->
+        <span class="game__brand">CALC<span>ULATRO</span></span>
+        <!-- číslo kola – JavaScript sem píše do id="round" -->
+        <p>Round <strong id="round">1</strong></p>
+        <!-- cíl kola – JavaScript sem píše do id="target" -->
+        <p>Target <strong id="target">0</strong></p>
+        <!-- odkazy vpravo: Menu, Stats, Settings -->
+        <div class="game__links">
+          <a href="index.html">Menu</a>
+          <a href="stats.html">Stats</a>
+          <a href="settings.html">Settings</a>
+        </div>
+      </div>
+
+      <!-- HRACÍ PLOCHA: vlevo displej a klávesnice, vpravo boční panel (vzhled: .game__body) -->
+      <div class="game__body">
+        <!-- LEVÁ ČÁST: displej, ukazatel postupu a klávesnice -->
+        <div class="game__main">
+          <!-- DISPLEJ s rámečkem: naťukaný výraz a velké skóre (vzhled: .expression) -->
+          <div class="expression">
+            <!-- malý nadpis „EXPRESSION“ -->
+            <p class="label">Expression</p>
+            <!-- naťukaný výraz – JavaScript sem píše do id="expression" -->
+            <p class="expression__tokens" id="expression"><span class="expression__placeholder">Press a key to start.</span></p>
+            <!-- velké skóre a cíl, např. „14 / 12“ – JavaScript píše do id="score" a id="score-target" -->
+            <p class="expression__score"><strong id="score">0</strong> <span>/ <span id="score-target">0</span></span></p>
+            <!-- řádek pod skóre (zatím prázdný, nic ho nevyplňuje) -->
+            <p class="expression__base" id="base-note"></p>
+          </div>
+
+          <!-- ZELENÝ UKAZATEL – jak blízko je výsledek k cíli (vzhled: .meter) -->
+          <progress class="meter" id="progress" value="0" max="1">0 %</progress>
+          <!-- text pod ukazatelem: „x % of target“ vlevo a „x left“ (zbývající zmáčknutí) vpravo -->
+          <p class="meter__note"><span id="progress-label">0 % of target</span><span><span id="presses-left-meter">0</span> left</span></p>
+
+          <!-- KLÁVESNICE – mřížka 5 sloupců (vzhled: .keypad a .key). Psát jde i na klávesnici počítače, viz script.js -->
+          <div class="keypad" id="keypad" role="group" aria-label="Calculator">
+            <!-- 1. řádek: šipky ← → (zatím bez funkce) a Backspace (smaže poslední znak) -->
+            <button class="key key--fn key--arrow" type="button" data-action="left" aria-label="Back">&larr;</button>
+            <button class="key key--fn key--arrow" type="button" data-action="right" aria-label="Forward">&rarr;</button>
+            <button class="key key--fn key--span3" type="button" data-action="backspace">Backspace</button>
+
+            <!-- 2. řádek: 7 8 9 ( ) – závorky jsou zamčené (disabled) -->
+            <button class="key" type="button" data-key="7">7</button>
+            <button class="key" type="button" data-key="8">8</button>
+            <button class="key" type="button" data-key="9">9</button>
+            <button class="key" type="button" data-key="(" disabled>(</button>
+            <button class="key" type="button" data-key=")" disabled>)</button>
+
+            <!-- 3. řádek: 4 5 6 + − (operátory jsou oranžové díky key--op) -->
+            <button class="key" type="button" data-key="4">4</button>
+            <button class="key" type="button" data-key="5">5</button>
+            <button class="key" type="button" data-key="6">6</button>
+            <button class="key key--op" type="button" data-key="+">+</button>
+            <button class="key key--op" type="button" data-key="-">&minus;</button>
+
+            <!-- 4. řádek: 1 2 3 × ÷ – dělení je zamčené -->
+            <button class="key" type="button" data-key="1">1</button>
+            <button class="key" type="button" data-key="2">2</button>
+            <button class="key" type="button" data-key="3">3</button>
+            <button class="key key--op" type="button" data-key="*">&times;</button>
+            <button class="key" type="button" data-key="/" disabled>&divide;</button>
+
+            <!-- 5. řádek: 0 (dvojitá šířka), čárka (zamčená) a zelené tlačítko = -->
+            <button class="key key--span2" type="button" data-key="0">0</button>
+            <button class="key" type="button" data-key="," disabled>,</button>
+            <button class="key key--eq key--span2" type="button" id="submit-expression" data-action="submit">=</button>
+          </div>
+        </div>
+
+        <!-- PRAVÝ PANEL: zmáčknutí, perky a nápověda (vzhled: .game__side) -->
+        <aside class="game__side">
+          <!-- box „Presses“ – kolik zmáčknutí je použito/zbývá + zelené čtverečky (vytváří je JavaScript) -->
+          <section class="side-box" aria-labelledby="presses-title">
+            <h3 class="label" id="presses-title">Presses</h3>
+            <p class="presses"><span id="presses-used">0</span> used · <span id="presses-left">0</span> left</p>
+            <div class="dots" id="presses-dots" aria-hidden="true"></div>
+          </section>
+
+          <!-- box „Perks“ – seznam získaných perků (vyplňuje JavaScript) -->
+          <section class="side-box" aria-labelledby="perks-title">
+            <h3 class="label" id="perks-title">Perks</h3>
+            <ul class="perk-list" id="perk-list"></ul>
+            <p class="empty" id="perk-empty">No perks yet.</p>
+          </section>
+
+          <!-- nápověda dole: „Press = to submit“ -->
+          <p class="side-hint">Press <strong>=</strong><br>to submit</p>
+        </aside>
+      </div>
+
+      <!-- neviditelný stavový text pro čtečky obrazovky – JavaScript sem píše zprávy -->
+      <p class="visually-hidden" id="game-status" role="status" aria-live="polite"></p>
+      <!-- zpráva, která se ukáže jen když má prohlížeč vypnutý JavaScript -->
+      <noscript><p class="notice">The game requires JavaScript.</p></noscript>
+    </div>
+
+    <!-- OKNO „ROUND CLEARED“ – vyskočí po vyhraném kole, hráč vybírá perk (vzhled: .dialog, .clear-panel) -->
+    <dialog class="dialog dialog--wide" id="round-clear-dialog" aria-labelledby="round-clear-title">
+      <div class="dialog__panel clear-panel">
+        <!-- zelený nadpis „Round X cleared“ -->
+        <p class="label label--lime">Round <span id="round-clear-round">—</span> cleared</p>
+        <!-- velký nadpis a pod ním pokyn -->
+        <h2 id="round-clear-title">Pick a perk.</h2>
+        <p id="round-clear-prompt">Pick a perk to continue.</p>
+        <!-- o kolik hráč překonal cíl -->
+        <p>You beat the target by <span id="round-clear-diff">—</span>.</p>
+        <!-- skóre / cíl velkým písmem -->
+        <p class="clear-score"><strong id="round-clear-score">—</strong> <span>/ <span id="round-clear-target">—</span></span></p>
+        <!-- popisek „Choose one“ a místo pro 3 karty perků (karty vytváří JavaScript) -->
+        <p class="label pick-label" id="perk-choice-label">Choose one</p>
+        <div class="perk-cards" id="perk-choices"></div>
+        <!-- tlačítka po 12. kole: Finish run (zelené) a Continue endless – jinak jsou skrytá (hidden) -->
+        <div class="actions" id="round-clear-actions" hidden>
+          <button class="button button--primary" type="button" id="finish-run">Finish run</button>
+          <button class="button button--ghost" type="button" id="continue-endless">Continue endless</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- OKNO „GAME OVER“ – konec hry ve stylu účtenky (vzhled: .receipt) -->
+    <dialog class="dialog" id="game-over-dialog" aria-labelledby="game-over-title">
+      <div class="dialog__panel over-panel">
+        <!-- světlá „účtenka“ uprostřed okna -->
+        <div class="receipt">
+          <!-- horní řádek účtenky: CALCULATRO a číslo kola -->
+          <div class="receipt__top"><span>CALCULATRO</span><span>RUN <span id="final-run">—</span></span></div>
+          <!-- nápis Game over / You won! -->
+          <h2 class="receipt__title" id="game-over-title">Game over</h2>
+          <!-- velké konečné skóre -->
+          <p class="receipt__score" id="final-score">0</p>
+          <p class="label">Final score</p>
+          <!-- shrnutí (cíl, nebo do kterého kola hráč došel) -->
+          <dl id="final-summary"></dl>
+          <!-- šedý pruh dole: nejlepší skóre všech dob -->
+          <p class="receipt__best"><span>Personal best</span><span id="final-best">—</span></p>
+        </div>
+        <!-- tlačítka pod účtenkou: nová hra (zelené) a návrat do menu -->
+        <div class="actions">
+          <button class="button button--primary" type="button" id="play-again">New run</button>
+          <a class="button button--ghost" href="index.html">Main menu</a>
+        </div>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
