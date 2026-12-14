@@ -1,22 +1,8 @@
-// =====================================================
-//  CALCULATRO – herní logika (používá ji stránka game.html)
-// =====================================================
-
-
-// ---------- Základní nastavení hry ----------
-
-// Kolik zmáčknutí kláves má hráč v každém kole (bez perků)
 const BASE_PRESSES = 3;
-
-// Kdo vyhraje 12. kolo, vyhrál hru (může ale hrát dál v endless módu)
 const FINISH_ROUND = 12;
-
-// Pod tímhle jménem se statistiky ukládají v prohlížeči (localStorage)
 const STATS_KEY = "calculatro.statistics.v1";
 
-
-// ---------- Perky (bonusy, které si hráč vybírá po vyhraném kole) ----------
-// id = interní název, name = nadpis karty, description = popis na kartě,
+// ---------- Perky ----------
 // repeatable = jestli jde perk vybrat víckrát
 const PERKS = [
   { id: "plus_press", name: "+2 press", description: "adds 2 press, cen be picked multiple times.", repeatable: true },
@@ -60,8 +46,7 @@ function setText(id, text) {
   document.getElementById(id).textContent = text;
 }
 
-// Převede číslo na text. Od milionu výš použije vědeckou notaci
-// se 3 desetinnými místy, např. 1365123 → "1,365e6"
+// Převede číslo na text + vědecká notace
 function formatNumber(value) {
   value = Number(value);
   if (Math.abs(value) < 1e6 || !Number.isFinite(value)) {
@@ -85,7 +70,7 @@ function pressLimit() {
   return BASE_PRESSES + extraPresses;
 }
 
-// Názvy získaných perků ("+2 press" se počítá zvlášť přes extraPresses)
+// Názvy získaných perků ("+2 press" se počítá přes extraPresses)
 function ownedPerkNames() {
   return PERKS.filter((perk) => hasPerk(perk.id)).map((perk) => perk.name);
 }

@@ -1,10 +1,4 @@
-/* =====================================================
-   PÍSMA – načtení fontů ze složky fonts
-   Space Grotesk = nadpisy a čísla, Inter = běžný text.
-   Každé písmo má 2 soubory: základní a rozšířenou latinku (č, ř, ž …).
-   unicode-range říká prohlížeči, který soubor má pro který znak použít.
-   ===================================================== */
-/* Space Grotesk – základní latinka */
+
 @font-face{
   font-family:"Space Grotesk";
   src:url("../fonts/space-grotesk-var-latin.woff2") format("woff2");

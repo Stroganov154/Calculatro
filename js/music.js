@@ -1,12 +1,3 @@
-// =====================================================
-//  CALCULATRO – hudba v menu a v nastavení + posuvník hlasitosti
-//  Načítá se na stránkách index.html a settings.html.
-// =====================================================
-
-
-// ---------- Nastavení ----------
-
-// Cesta k hudbě (složka music vedle index.html). Jiný soubor = změň jen tenhle řádek.
 const MUSIC_FILE = "music/menu.wav";
 
 // Pod těmito jmény se v prohlížeči ukládá hlasitost a místo, kde hudba skončila
@@ -20,19 +11,14 @@ const MUSIC_TIME_KEY = "calculatro.music-time";
 const music = new Audio(MUSIC_FILE);
 music.loop = true;
 
-// Hlasitost 0–100 (když ještě není uložená, použije se 62 jako v HTML).
+// Hlasitost 0–100
 // Přehrávač chce hlasitost 0 až 1, proto se dělí stem.
 let volume = Number(localStorage.getItem(VOLUME_KEY) ?? 62);
 music.volume = volume / 100;
 
-// Hudba pokračuje tam, kde přestala hrát na minulé stránce
-music.currentTime = Number(sessionStorage.getItem(MUSIC_TIME_KEY)) || 0;
-
-// Spustí hudbu. Prohlížeče ale často nedovolí pustit zvuk sám od sebe,
-// dokud na stránku neklikneš – proto ji zkusí spustit i první kliknutí nebo klávesa.
+// Spustí hudbu po kliknutí
 function startMusic() {
   music.play().catch(() => {
-    // prohlížeč přehrání zatím nepovolil (nebo soubor chybí) – nic se neděje
   });
 }
 
@@ -40,13 +26,7 @@ startMusic();
 document.addEventListener("click", startMusic, { once: true });
 document.addEventListener("keydown", startMusic, { once: true });
 
-// Před odchodem ze stránky si zapamatuje, kde hudba zrovna je
-window.addEventListener("pagehide", () => {
-  sessionStorage.setItem(MUSIC_TIME_KEY, music.currentTime);
-});
-
-
-// ---------- Posuvník Volume (jen na stránce Settings) ----------
+//  Posuvník Volume 
 const volumeSlider = document.getElementById("volume");
 const volumeNumber = document.getElementById("volume-value");
 

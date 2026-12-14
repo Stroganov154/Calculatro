@@ -68,10 +68,9 @@ if (lastTen.length > 0) {
   for (const run of lastTen) {
     const score = Number(run.score);
 
-    // Výška sloupce v %, aspoň 3 %, aby byl vidět i malý výsledek
     let height = 0;
     if (maxScore > 0) {
-      height = Math.min(100, Math.max(3, (score / maxScore) * 100));
+      height = Math.min(100, Math.max(10, (score / maxScore) * 100));
     }
     const recordClass = score === bestScore ? " chart__bar--record" : "";
 
