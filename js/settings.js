@@ -1,8 +1,3 @@
-// =====================================================
-//  CALCULATRO – CRT efekt (pruhy a tmavé okraje jako na staré obrazovce)
-//  Soubor se načítá na všech stránkách, aby efekt fungoval všude.
-//  Zaškrtávátko pro zapnutí je jen na stránce settings.html.
-// =====================================================
 
 // Pod tímhle jménem se volba ukládá v prohlížeči
 const CRT_KEY = "calculatro.crt-mode";
