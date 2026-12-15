@@ -1,10 +1,3 @@
-// =====================================================
-//  CALCULATRO – statistiky (používá je stránka stats.html)
-//  Načte statistiky, které hra uložila v prohlížeči, a vypíše je.
-// =====================================================
-
-
-// ---------- Nastavení ----------
 
 // Pod tímhle jménem hra ukládá statistiky (stejné jako v script.js)
 const STATS_KEY = "calculatro.statistics.v1";
